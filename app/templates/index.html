@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Catálogo de Produtos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --orange-primary: #ff6b35;
+        --orange-light: #ff8c5a;
+        --orange-dark: #e55a2b;
+        --orange-gradient: linear-gradient(135deg, #ff6b35 0%, #ff8c5a 100%);
+        --white: #ffffff;
+        --gray-light: #f8f9fa;
+        --gray-medium: #e9ecef;
+        --gray-text: #6c757d;
+        --gray-dark: #343a40;
+        --shadow-sm: 0 2px 4px rgba(255, 107, 53, 0.1);
+        --shadow-md: 0 4px 12px rgba(255, 107, 53, 0.15);
+        --shadow-lg: 0 8px 24px rgba(255, 107, 53, 0.2);
+      }
+      body {
+        font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #fff5f0 0%, #ffffff 50%, #fff5f0 100%);
+        color: var(--gray-dark);
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+      header {
+        background: var(--orange-gradient);
+        color: var(--white);
+        padding: 2.5rem 2rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+      }
+      header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2.5rem;
+        font-weight: 700;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      header p {
+        margin: 0.5rem 0;
+        opacity: 0.95;
+        font-size: 1.05rem;
+      }
+      header code {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+      .header-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+      }
+      section {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--gray-medium);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      section:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+      }
+      h2 {
+        margin: 0 0 1.5rem 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--orange-dark);
+        border-bottom: 3px solid var(--orange-primary);
+        padding-bottom: 0.5rem;
+      }
+      h3 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.1rem;
+        color: var(--gray-dark);
+      }
+      .dashboard-grid {
+        display: grid;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      @media (min-width: 768px) {
+        .dashboard-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (min-width: 1024px) {
+        .dashboard-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .card {
+        background: var(--white);
+        border: 2px solid var(--orange-light);
+        border-radius: 12px;
+        padding: 1.5rem;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--orange-gradient);
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--orange-primary);
+      }
+      .card h3 {
+        margin: 0 0 0.75rem 0;
+        font-size: 0.9rem;
+        color: var(--gray-text);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+      }
+      .card p {
+        margin: 0.5rem 0;
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: var(--orange-primary);
+      }
+      .card small {
+        color: var(--gray-text);
+        font-size: 0.85rem;
+      }
+      form {
+        display: grid;
+        gap: 1.25rem;
+      }
+      label {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--gray-dark);
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+      input {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border-radius: 10px;
+        border: 2px solid var(--gray-medium);
+        font-size: 1rem;
+        transition: all 0.2s;
+        background: var(--white);
+      }
+      input:focus {
+        outline: none;
+        border-color: var(--orange-primary);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+      }
+      button {
+        padding: 0.875rem 2rem;
+        border: none;
+        border-radius: 10px;
+        background: var(--orange-gradient);
+        color: var(--white);
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: var(--shadow-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        background: var(--orange-dark);
+      }
+      button:active {
+        transform: translateY(0);
+      }
+      button.secondary {
+        background: var(--orange-light);
+      }
+      button.secondary:hover {
+        background: var(--orange-primary);
+      }
+      #delete-btn {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      }
+      #delete-btn:hover {
+        background: #c82333;
+      }
+      #export-btn {
+        background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+        white-space: nowrap;
+      }
+      #export-btn:hover {
+        background: #218838;
+      }
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-top: 1rem;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+      thead {
+        background: var(--orange-gradient);
+        color: var(--white);
+      }
+      th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+      }
+      td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--gray-medium);
+        background: var(--white);
+      }
+      tbody tr {
+        transition: background 0.2s;
+      }
+      tbody tr:hover {
+        background: #fff5f0;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .badge {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .badge.cache {
+        background: rgba(255, 107, 53, 0.1);
+        color: var(--orange-dark);
+        border: 1px solid var(--orange-light);
+      }
+      .feedback {
+        min-height: 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+      }
+      .feedback.error {
+        background: #fee;
+        color: #dc3545;
+        border: 2px solid #dc3545;
+      }
+      .feedback.success {
+        background: #d4edda;
+        color: #155724;
+        border: 2px solid #28a745;
+      }
+      .timeline {
+        list-style: none;
+        padding: 0;
+        margin: 1.5rem 0 0;
+      }
+      .timeline li {
+        border-left: 4px solid var(--orange-primary);
+        padding-left: 1.5rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        background: var(--gray-light);
+        padding: 1rem 1rem 1rem 1.5rem;
+        border-radius: 0 10px 10px 0;
+        transition: all 0.2s;
+      }
+      .timeline li:hover {
+        background: #fff5f0;
+        transform: translateX(4px);
+      }
+      .timeline li::before {
+        content: "";
+        position: absolute;
+        left: -10px;
+        top: 1.25rem;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--white);
+        border: 4px solid var(--orange-primary);
+        box-shadow: 0 0 0 3px var(--white);
+      }
+      .timeline strong {
+        display: block;
+        font-size: 1rem;
+        color: var(--orange-dark);
+        margin-bottom: 0.25rem;
+      }
+      .timeline span {
+        font-size: 0.9rem;
+        color: var(--gray-text);
+      }
+      @media (min-width: 640px) {
+        .grid-2 {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.25rem;
+        }
+      }
+      .top-categories {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid var(--gray-medium);
+      }
+      .top-categories ul {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0 0;
+      }
+      .top-categories li {
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        background: var(--gray-light);
+        border-radius: 8px;
+        border-left: 4px solid var(--orange-primary);
+        transition: all 0.2s;
+      }
+      .top-categories li:hover {
+        background: #fff5f0;
+        transform: translateX(4px);
+      }
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+      }
+    </style>
+    <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>🍊 Catálogo de Produtos</h1>
+          <p>
+            Sistema completo de gerenciamento com Flask + MongoDB + Redis. 
+            Cache inteligente, histórico de alterações e dashboard analítico com exportação para Excel.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button id="export-btn">
+            📊 Baixar Excel com Gráficos
+          </button>
+          <a href="/admin" style="background: rgba(255, 255, 255, 0.2); color: var(--white); padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.2s; border: 2px solid rgba(255, 255, 255, 0.3);">
+            🔧 Administração (MongoDB & Redis)
+          </a>
+        </div>
+      </header>
+
+      <section id="feedback" class="feedback"></section>
+
+      <section>
+        <h2>📈 Dashboard em Tempo Real</h2>
+        <div class="dashboard-grid">
+          <div class="card">
+            <h3>Produtos Ativos</h3>
+            <p id="metric-total-produtos">0</p>
+            <small id="metric-total-categorias">Categorias únicas: 0</small>
+          </div>
+          <div class="card">
+            <h3>Valor Médio</h3>
+            <p id="metric-valor-medio">R$ 0,00</p>
+            <small id="metric-preco-extremos">Min: R$ 0,00 · Máx: R$ 0,00</small>
+          </div>
+          <div class="card">
+            <h3>Valor Total</h3>
+            <p id="metric-valor-total">R$ 0,00</p>
+            <small>Total em estoque</small>
+          </div>
+          <div class="card">
+            <h3>Top Categoria</h3>
+            <p id="metric-top-category">—</p>
+            <small id="metric-top-category-count">0 itens</small>
+          </div>
+        </div>
+        <div class="top-categories">
+          <h3>🏆 Categorias em Destaque</h3>
+          <ul id="top-categories-list">
+            <li>Nenhuma categoria registrada.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>➕ Novo Produto</h2>
+      <form id="create-form">
+        <div class="grid-2">
+          <label>
+            Nome
+            <input type="text" name="nome" required />
+          </label>
+          <label>
+            Preço
+            <input type="number" step="0.01" name="preco" required />
+          </label>
+        </div>
+        <label>
+          Categoria
+          <input type="text" name="categoria" required />
+        </label>
+        <label>
+          Descrição (opcional)
+          <input type="text" name="descricao" />
+        </label>
+        <label>
+          Tags separadas por vírgula (opcional)
+          <input type="text" name="tags" />
+        </label>
+        <button type="submit">✨ Cadastrar</button>
+      </form>
+    </section>
+
+      <section>
+        <div class="section-header">
+          <h2>📦 Produtos Cadastrados</h2>
+          <span id="cache-indicator" class="badge cache" hidden></span>
+        </div>
+        <button id="refresh-btn" class="secondary" style="margin-bottom: 1rem">
+          🔄 Atualizar Lista
+        </button>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Preço</th>
+            <th>Última ação</th>
+          </tr>
+        </thead>
+        <tbody id="products-body">
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 1rem">
+              Nenhum produto ainda.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+      <section>
+        <h2>✏️ Atualizar / Excluir</h2>
+        <p>
+          Informe um ID listado acima e altere os campos que desejar. Para deletar,
+          basta clicar em remover.
+        </p>
+      <form id="update-form">
+        <label>
+          ID do produto
+          <input type="text" name="id" required />
+        </label>
+        <div class="grid-2">
+          <label>
+            Novo nome
+            <input type="text" name="nome" />
+          </label>
+          <label>
+            Novo preço
+            <input type="number" step="0.01" name="preco" />
+          </label>
+        </div>
+        <label>
+          Nova categoria
+          <input type="text" name="categoria" />
+        </label>
+        <label>
+          Nova descrição
+          <input type="text" name="descricao" />
+        </label>
+        <label>
+          Novas tags (separadas por vírgula)
+          <input type="text" name="tags" />
+        </label>
+        <div style="display: flex; gap: 1rem">
+          <button type="submit">💾 Atualizar</button>
+          <button type="button" id="delete-btn" class="secondary">
+            🗑️ Remover
+          </button>
+        </div>
+      </form>
+    </section>
+
+      <section>
+        <h2>📜 Histórico de Alterações</h2>
+        <p>Últimas ações registradas (máx. 20 eventos).</p>
+      <ul id="history-list" class="timeline">
+        <li>
+          <strong>Nenhum evento ainda</strong>
+          <span>As criações, atualizações e exclusões aparecem aqui.</span>
+        </li>
+      </ul>
+      </section>
+    </div>
+  </body>
+</html>
+

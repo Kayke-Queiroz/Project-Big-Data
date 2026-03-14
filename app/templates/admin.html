@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Administração - MongoDB & Redis</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --orange-primary: #ff6b35;
+        --orange-light: #ff8c5a;
+        --orange-dark: #e55a2b;
+        --orange-gradient: linear-gradient(135deg, #ff6b35 0%, #ff8c5a 100%);
+        --white: #ffffff;
+        --gray-light: #f8f9fa;
+        --gray-medium: #e9ecef;
+        --gray-text: #6c757d;
+        --gray-dark: #343a40;
+        --shadow-sm: 0 2px 4px rgba(255, 107, 53, 0.1);
+        --shadow-md: 0 4px 12px rgba(255, 107, 53, 0.15);
+        --shadow-lg: 0 8px 24px rgba(255, 107, 53, 0.2);
+      }
+      body {
+        font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #fff5f0 0%, #ffffff 50%, #fff5f0 100%);
+        color: var(--gray-dark);
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+      header {
+        background: var(--orange-gradient);
+        color: var(--white);
+        padding: 2rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+      }
+      header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 700;
+      }
+      header p {
+        margin: 0.5rem 0;
+        opacity: 0.95;
+      }
+      .back-link {
+        display: inline-block;
+        margin-bottom: 1rem;
+        color: var(--orange-primary);
+        text-decoration: none;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        background: var(--white);
+        border-radius: 8px;
+        transition: all 0.2s;
+      }
+      .back-link:hover {
+        background: var(--orange-primary);
+        color: var(--white);
+      }
+      section {
+        background: var(--white);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--gray-medium);
+      }
+      h2 {
+        margin: 0 0 1.5rem 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--orange-dark);
+        border-bottom: 3px solid var(--orange-primary);
+        padding-bottom: 0.5rem;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+      .stat-card {
+        background: var(--gray-light);
+        padding: 1.5rem;
+        border-radius: 12px;
+        border-left: 4px solid var(--orange-primary);
+      }
+      .stat-card h3 {
+        margin: 0 0 0.5rem 0;
+        font-size: 0.9rem;
+        color: var(--gray-text);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .stat-card .value {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--orange-primary);
+      }
+      button {
+        background: var(--orange-gradient);
+        color: var(--white);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+      button.danger {
+        background: #dc3545;
+      }
+      button.danger:hover {
+        background: #c82333;
+      }
+      .data-container {
+        background: var(--gray-light);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+        max-height: 600px;
+        overflow-y: auto;
+      }
+      pre {
+        background: var(--gray-dark);
+        color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin: 0;
+      }
+      .loading {
+        text-align: center;
+        padding: 2rem;
+        color: var(--gray-text);
+      }
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #dc3545;
+        margin-top: 1rem;
+      }
+      .success {
+        background: #d4edda;
+        color: #155724;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #28a745;
+        margin-top: 1rem;
+      }
+      .tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        border-bottom: 2px solid var(--gray-medium);
+      }
+      .tab {
+        padding: 0.75rem 1.5rem;
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--gray-text);
+        transition: all 0.2s;
+      }
+      .tab.active {
+        color: var(--orange-primary);
+        border-bottom-color: var(--orange-primary);
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a href="/" class="back-link">← Voltar para a aplicação</a>
+      
+      <header>
+        <h1>🔧 Painel de Administração</h1>
+        <p>Visualize e gerencie dados do MongoDB e Redis</p>
+      </header>
+
+      <!-- MongoDB Section -->
+      <section>
+        <h2>📊 MongoDB</h2>
+        
+        <div class="stats-grid" id="mongo-stats">
+          <div class="stat-card">
+            <h3>Produtos</h3>
+            <div class="value" id="mongo-products-count">-</div>
+          </div>
+          <div class="stat-card">
+            <h3>Histórico</h3>
+            <div class="value" id="mongo-history-count">-</div>
+          </div>
+          <div class="stat-card">
+            <h3>Database</h3>
+            <div class="value" style="font-size: 1.2rem;" id="mongo-db">-</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" onclick="showTab('mongo-products')">Produtos</button>
+          <button class="tab" onclick="showTab('mongo-history')">Histórico</button>
+        </div>
+
+        <div id="mongo-products" class="tab-content active">
+          <button onclick="loadMongoProducts()">🔄 Carregar Produtos</button>
+          <div id="mongo-products-data" class="data-container">
+            <div class="loading">Clique em "Carregar Produtos" para ver os dados</div>
+          </div>
+        </div>
+
+        <div id="mongo-history" class="tab-content">
+          <button onclick="loadMongoHistory()">🔄 Carregar Histórico</button>
+          <div id="mongo-history-data" class="data-container">
+            <div class="loading">Clique em "Carregar Histórico" para ver os dados</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Redis Section -->
+      <section>
+        <h2>⚡ Redis Cache</h2>
+        
+        <div class="stats-grid" id="redis-stats">
+          <div class="stat-card">
+            <h3>Chaves no Cache</h3>
+            <div class="value" id="redis-keys-count">-</div>
+          </div>
+          <div class="stat-card">
+            <h3>Memória Usada</h3>
+            <div class="value" style="font-size: 1.2rem;" id="redis-memory">-</div>
+          </div>
+          <div class="stat-card">
+            <h3>TTL Padrão</h3>
+            <div class="value" style="font-size: 1.2rem;" id="redis-ttl">-</div>
+          </div>
+        </div>
+
+        <div>
+          <button onclick="loadRedisData()">🔄 Carregar Dados do Cache</button>
+          <button onclick="loadRedisKeys()">📋 Listar Chaves</button>
+          <button class="danger" onclick="clearRedisCache()">🗑️ Limpar Cache</button>
+        </div>
+
+        <div id="redis-data" class="data-container">
+          <div class="loading">Clique em "Carregar Dados do Cache" para ver os dados</div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // Tab switching
+      function showTab(tabId) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+          tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab').forEach(tab => {
+          tab.classList.remove('active');
+        });
+        
+        // Show selected tab
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+      }
+
+      // Load MongoDB Stats
+      async function loadMongoStats() {
+        try {
+          const res = await fetch('/admin/mongo/stats');
+          const data = await res.json();
+          
+          document.getElementById('mongo-products-count').textContent = data.produtos?.total || 0;
+          document.getElementById('mongo-history-count').textContent = data.historico?.total || 0;
+          document.getElementById('mongo-db').textContent = data.database || '-';
+        } catch (error) {
+          console.error('Erro ao carregar stats MongoDB:', error);
+        }
+      }
+
+      // Load MongoDB Products
+      async function loadMongoProducts() {
+        const container = document.getElementById('mongo-products-data');
+        container.innerHTML = '<div class="loading">Carregando...</div>';
+        
+        try {
+          const res = await fetch('/admin/mongo/products');
+          const data = await res.json();
+          
+          if (data.erro) {
+            container.innerHTML = `<div class="error">Erro: ${data.erro}</div>`;
+            return;
+          }
+          
+          container.innerHTML = `
+            <div style="margin-bottom: 1rem; color: var(--gray-text);">
+              <strong>Total:</strong> ${data.total} produtos
+            </div>
+            <pre>${JSON.stringify(data.dados, null, 2)}</pre>
+          `;
+        } catch (error) {
+          container.innerHTML = `<div class="error">Erro ao carregar: ${error.message}</div>`;
+        }
+      }
+
+      // Load MongoDB History
+      async function loadMongoHistory() {
+        const container = document.getElementById('mongo-history-data');
+        container.innerHTML = '<div class="loading">Carregando...</div>';
+        
+        try {
+          const res = await fetch('/admin/mongo/history');
+          const data = await res.json();
+          
+          if (data.erro) {
+            container.innerHTML = `<div class="error">Erro: ${data.erro}</div>`;
+            return;
+          }
+          
+          container.innerHTML = `
+            <div style="margin-bottom: 1rem; color: var(--gray-text);">
+              <strong>Total:</strong> ${data.total} eventos (últimos 100)
+            </div>
+            <pre>${JSON.stringify(data.dados, null, 2)}</pre>
+          `;
+        } catch (error) {
+          container.innerHTML = `<div class="error">Erro ao carregar: ${error.message}</div>`;
+        }
+      }
+
+      // Load Redis Stats
+      async function loadRedisStats() {
+        try {
+          const res = await fetch('/admin/redis/stats');
+          const data = await res.json();
+          
+          document.getElementById('redis-keys-count').textContent = data.total_chaves || 0;
+          document.getElementById('redis-memory').textContent = data.memoria_usada || '-';
+          document.getElementById('redis-ttl').textContent = data.cache_ttl ? `${data.cache_ttl}s` : '-';
+        } catch (error) {
+          console.error('Erro ao carregar stats Redis:', error);
+        }
+      }
+
+      // Load Redis Keys
+      async function loadRedisKeys() {
+        const container = document.getElementById('redis-data');
+        container.innerHTML = '<div class="loading">Carregando...</div>';
+        
+        try {
+          const res = await fetch('/admin/redis/keys');
+          const data = await res.json();
+          
+          if (data.erro) {
+            container.innerHTML = `<div class="error">Erro: ${data.erro}</div>`;
+            return;
+          }
+          
+          container.innerHTML = `
+            <div style="margin-bottom: 1rem; color: var(--gray-text);">
+              <strong>Total:</strong> ${data.total} chaves
+            </div>
+            <pre>${JSON.stringify(data.chaves, null, 2)}</pre>
+          `;
+        } catch (error) {
+          container.innerHTML = `<div class="error">Erro ao carregar: ${error.message}</div>`;
+        }
+      }
+
+      // Load Redis Data
+      async function loadRedisData() {
+        const container = document.getElementById('redis-data');
+        container.innerHTML = '<div class="loading">Carregando...</div>';
+        
+        try {
+          const res = await fetch('/admin/redis/data');
+          const data = await res.json();
+          
+          if (data.erro) {
+            container.innerHTML = `<div class="error">Erro: ${data.erro}</div>`;
+            return;
+          }
+          
+          container.innerHTML = `
+            <div style="margin-bottom: 1rem; color: var(--gray-text);">
+              <strong>Total:</strong> ${data.total} chaves com dados
+            </div>
+            <pre>${JSON.stringify(data.dados, null, 2)}</pre>
+          `;
+        } catch (error) {
+          container.innerHTML = `<div class="error">Erro ao carregar: ${error.message}</div>`;
+        }
+      }
+
+      // Clear Redis Cache
+      async function clearRedisCache() {
+        if (!confirm('Tem certeza que deseja limpar todo o cache do Redis?')) {
+          return;
+        }
+        
+        try {
+          const res = await fetch('/admin/redis/clear', { method: 'DELETE' });
+          const data = await res.json();
+          
+          if (data.erro) {
+            alert(`Erro: ${data.erro}`);
+            return;
+          }
+          
+          alert('Cache limpo com sucesso!');
+          loadRedisStats();
+          loadRedisKeys();
+        } catch (error) {
+          alert(`Erro ao limpar cache: ${error.message}`);
+        }
+      }
+
+      // Load stats on page load
+      window.addEventListener('DOMContentLoaded', () => {
+        loadMongoStats();
+        loadRedisStats();
+      });
+    </script>
+  </body>
+</html>
+

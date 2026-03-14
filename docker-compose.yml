@@ -1,0 +1,46 @@
+services:
+  api:
+    build: .
+    container_name: catalogo-api
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - MONGO_DB=catalogo_produtos
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - CACHE_TTL_SECONDS=60
+      - DATA_LAKE_PATH=/app/data_lake
+      - FLASK_APP=app.main:app
+      - FLASK_RUN_HOST=0.0.0.0
+      - FLASK_RUN_PORT=5000
+      - FLASK_ENV=development
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+      - redis
+    volumes:
+      - .:/app
+      - ./data_lake:/app/data_lake
+    restart: unless-stopped
+    command: flask run --host=0.0.0.0 --port=5000 --reload
+
+  mongo:
+    image: mongo:7.0
+    container_name: catalogo-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: catalogo-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+volumes:
+  mongo_data:
+

@@ -1,0 +1,16 @@
+{
+  "produtos": {
+    "dataset": "produtos",
+    "linhas": 6,
+    "latest": "/app/data_lake/produtos_latest.parquet",
+    "versionado": "/app/data_lake/produtos/20251121T095512Z.parquet",
+    "exported_at": "2025-11-21T09:55:12.726148+00:00"
+  },
+  "historico_produtos": {
+    "dataset": "historico_produtos",
+    "linhas": 5,
+    "latest": "/app/data_lake/historico_produtos_latest.parquet",
+    "versionado": "/app/data_lake/historico_produtos/20251121T095512Z.parquet",
+    "exported_at": "2025-11-21T09:55:12.873411+00:00"
+  }
+}
